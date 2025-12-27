@@ -2,68 +2,57 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Watch Ad</title>
+<title>Watch Ads</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-h3{
-  color:black;
-  font-family: Georgia;
-}
 html, body {
     margin: 0;
     padding: 0;
     height: 100%;
     width: 100%;
     font-family: Arial, sans-serif;
-    background: #f5f5f5;
     display: flex;
     flex-direction: column;
+    background: #f5f5f5;
 }
-
+h3 {
+    background-color: #fecd ea;
+    color: black;
+    text-align: center;
+    padding: 5px 0;
+    margin: 0;
+}
 #iframe-container {
     flex: 1;
-    width: 100%;
+    position: relative;
 }
-
 iframe {
     width: 100%;
     height: 100%;
     border: none;
 }
-
-/* Transparent top header */
 #header {
     position: absolute;
     top: 0;
     width: 100%;
     text-align: center;
-    color: white;
-    font-size: 24px;
-    font-weight: bold;
-    padding: 15px 0;
-    background: rgba(0,0,0,0.0); /* semi-transparent */
     z-index: 10;
 }
-
-/* Transparent bottom controls */
 #controls {
     position: absolute;
     bottom: 0;
     width: 100%;
     text-align: center;
-    padding: 10px 0;
-    background: rgba(0,0,0,0.0); /* semi-transparent */
+    padding: 10px;
     z-index: 10;
 }
-
 #timer {
-    font-size: 28px;
-    color: #00ff00;
+    font-size: 24px;
+    color: #00aa00;
     margin-bottom: 8px;
 }
-
 button {
-    padding: 12px 25px;
+    padding: 10px 20px;
     font-size: 18px;
     border-radius: 8px;
     border: none;
@@ -71,7 +60,6 @@ button {
     color: white;
     cursor: pointer;
 }
-
 button:disabled {
     background: gray;
     cursor: not-allowed;
@@ -80,37 +68,58 @@ button:disabled {
 </head>
 <body>
 
-<div id="header"><h3>wait 15 second to earn reward</h3></div>
-
 <div id="iframe-container">
-    <iframe id="adFrame" src="https://t.me/adsgram_ai?start=YOUR_AD_UNIT_ID"></iframe>
-</div>
-
-<div id="controls">
-    <p id="timer">15</p>
-    <button id="done" disabled>✅ Done</button>
+    <div id="header"><h3>Watch all 3 Ads to earn reward</h3></div>
+    <iframe id="adFrame" src="https://t.me/adsgram_ai?start=AD1"></iframe>
+    <div id="controls">
+        <p id="timer">15</p>
+        <button id="done" disabled>✅ Done</button>
+    </div>
 </div>
 
 <script>
-// Telegram WebApp ready
+// Initialize Telegram WebApp
 if(window.Telegram && window.Telegram.WebApp){
     Telegram.WebApp.ready();
 }
 
-// Countdown timer
-let countdown = 15;
+const ads = [
+    "https://t.me/adsgram_ai?start=AD1",
+    "https://t.me/adsgram_ai?start=AD2",
+    "https://t.me/adsgram_ai?start=AD3"
+];
+
+let currentAd = 0;
+let countdown = parseInt(new URLSearchParams(window.location.search).get("time")) || 15;
 const timerEl = document.getElementById("timer");
 const doneBtn = document.getElementById("done");
-const interval = setInterval(() => {
-    countdown--;
-    timerEl.innerText = countdown;
-    if(countdown <= 0){
-        clearInterval(interval);
-        doneBtn.disabled = false;
-    }
-}, 1000);
+const adFrame = document.getElementById("adFrame");
 
-// Done button click
+// Countdown function
+function startCountdown() {
+    timerEl.innerText = countdown;
+    let interval = setInterval(() => {
+        countdown--;
+        timerEl.innerText = countdown;
+        if(countdown <= 0){
+            clearInterval(interval);
+            currentAd++;
+            if(currentAd < ads.length){
+                adFrame.src = ads[currentAd];
+                countdown = parseInt(new URLSearchParams(window.location.search).get("time")) || 15;
+                startCountdown(); // Start next ad countdown
+            } else {
+                doneBtn.disabled = false;
+                timerEl.innerText = "✅ All Ads Completed!";
+            }
+        }
+    }, 1000);
+}
+
+// Start first ad countdown
+startCountdown();
+
+// Done button click -> send verified to bot
 doneBtn.onclick = () => {
     if(window.Telegram && window.Telegram.WebApp){
         Telegram.WebApp.sendData("verified");
